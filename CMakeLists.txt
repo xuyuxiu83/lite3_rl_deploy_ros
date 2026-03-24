@@ -2,6 +2,14 @@ cmake_minimum_required(VERSION 3.10)
 
 project(rl_controller)
 
+# ========== [新增] 1. 查找 ROS 相关依赖 ==========
+find_package(catkin REQUIRED COMPONENTS
+  roscpp
+  std_msgs
+  geometry_msgs
+)
+# ===============================================
+
 set(CMAKE_BUILD_TYPE Release)
 add_definitions(-w) # warning ignore
 add_compile_options(-fPIC)
@@ -79,6 +87,7 @@ endif()
 
 # ========== Include 头文件路径 ==========
 include_directories(
+  ${catkin_INCLUDE_DIRS}  # <--- [新增] 2. 引入 ROS 的头文件路径
   ${THIRD_PARTY}/eigen/
   ${THIRD_PARTY}/gamepad/include
   ${THIRD_PARTY}/Lite3_MotionSDK/include/common
@@ -152,6 +161,7 @@ target_include_directories(run_policy PUBLIC
     utils
     types
     ${ONNX_RUNTIME_ROOT}/include
+    ${catkin_LIBRARIES} # for ros headers
 )
 target_link_libraries(run_policy onnxruntime)
 
@@ -162,9 +172,9 @@ add_executable(rl_deploy main.cpp ${STATE_MACHINE_SRC})
 
 # ========== 链接基本库 ==========
 if(BUILD_SIM)
-    target_link_libraries(rl_deploy run_policy interface dw -lpthread -lm -lrt -ldl -lstdc++)
+    target_link_libraries(rl_deploy run_policy interface dw -lpthread -lm -lrt -ldl -lstdc++ ${catkin_LIBRARIES}) # for ros headers)
 else()
-    target_link_libraries(rl_deploy run_policy interface -lpthread -lm -lrt -ldl -lstdc++)
+    target_link_libraries(rl_deploy run_policy interface -lpthread -lm -lrt -ldl -lstdc++ ${catkin_LIBRARIES}) # for ros headers)
 endif()
 
 # if (USE_ONNX)
@@ -199,24 +209,6 @@ endif()
 if (BUILD_SIM)
     target_compile_definitions(rl_deploy PRIVATE BUILD_SIMULATION)
 endif()
-
-# SDK动态链接库
-# link_directories(${THIRD_PARTY}/Lite3_MotionSDK/lib)
-# target_link_libraries(rl_deploy
-#     ${PROJECT_SOURCE_DIR}/third_party/Lite3_MotionSDK/lib/libdeeprobotics_legged_sdk_x86_64.so
-#     pthread
-#     rt
-# )
-
-# for real
-# target_link_libraries(rl_deploy
-#     ${PROJECT_SOURCE_DIR}/third_party/Lite3_MotionSDK/lib/libdeeprobotics_legged_sdk_aarch64.so
-#     pthread
-#     rt
-# )
-
-
-
 
 # Raisim
 if (BUILD_SIM)

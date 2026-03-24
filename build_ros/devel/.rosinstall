@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/xyx/rl_ws/Lite3_rl_deploy/build_ros/devel/setup.sh
